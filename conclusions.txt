@@ -1,0 +1,72 @@
+========================================================================
+                      CONCLUSIONES DE LAS PRUEBAS
+========================================================================
+
+1. COBERTURA Y EFECTIVIDAD DEL FLUJO CRÍTICO UI (E2E):
+   ---------------------------------------------------
+   - Se validó con éxito el flujo crítico de compra completo (End-to-End), 
+     abarcando desde la selección de múltiples productos en diferentes o iguales 
+     categorías, la gestión del carrito de compras, hasta la captura de datos 
+     del cliente y la emisión de la confirmación de la orden.
+   - La prueba demostró que la persistencia de los productos en el carrito se 
+     mantiene correcta al agregar múltiples ítems de forma consecutiva.
+
+2. COBERTURA Y RESULTADOS DE PRUEBAS API REST (PETSTORE SWAGGER):
+   ---------------------------------------------------------------
+   Se ejecutó la suite de pruebas automatizadas sobre los endpoints de la API 
+   de PetStore, validando el ciclo de vida CRUD completo del usuario 'qauser01'. 
+   Todos los pasos y aserciones concluyeron de manera exitosa (Status 200/404):
+
+   a) CREACIÓN DE USUARIO (POST):
+      - Petición: POST https://petstore.swagger.io/v2/user
+      - Datos: username "qauser01", firstName "Juan", lastName "Perez", email "juan@test.com"
+      - Resultado: Status Code 200 OK.
+      - Aserciones: Se confirmó que el código de respuesta fue exitoso (200 == 200).
+
+   b) BÚSQUEDA Y VALIDACIÓN DE EXISTENCIA (GET):
+      - Petición: GET https://petstore.swagger.io/v2/user/qauser01
+      - Resultado: Status Code 200 OK.
+      - Aserciones: Se validó la existencia del recurso verificando que el atributo 
+        'username' devuelto coincidiera exactamente con 'qauser01'.
+
+   c) ACTUALIZACIÓN DE DATOS (GET + PUT):
+      - Peticiones: GET (obtención de estado previo) y PUT https://petstore.swagger.io/v2/user/qauser01
+      - Nuevos datos: firstName "Juan Carlos", email "juancarlos@test.com"
+      - Resultado: Status Code 200 OK.
+      - Aserciones: Transacción procesada correctamente por el servidor.
+
+   d) CONFIRMACIÓN DE CAMBIOS (GET):
+      - Petición: GET https://petstore.swagger.io/v2/user/qauser01
+      - Resultado: Status Code 200 OK.
+      - Aserciones: Se verificó de forma estricta que los campos fueron actualizados en BD 
+        ('Juan Carlos' == 'Juan Carlos' y 'juancarlos@test.com' == 'juancarlos@test.com').
+
+   e) ELIMINACIÓN DE USUARIO (DELETE):
+      - Petición: DELETE https://petstore.swagger.io/v2/user/qauser01
+      - Resultado: Status Code 200 OK.
+      - Aserciones: Confirmación de borrado procesada con éxito (200 == 200).
+
+   f) VERIFICACIÓN DE NO EXISTENCIA (GET):
+      - Petición: GET https://petstore.swagger.io/v2/user/qauser01
+      - Resultado: Status Code 404 Not Found.
+      - Aserciones: Se corroboró mediante la aserción (404 == 404) que el recurso 
+        fue dado de baja satisfactoriamente de la base de datos de la API.
+
+3. ARQUITECTURA Y MANTENIBILIDAD DE CÓDIGO (POM + BDD):
+   -----------------------------------------------------
+   - La combinación del patrón Page Object Model (POM) con Cucumber (BDD) 
+     permitió una clara separación entre la lógica de interacción (UI/API) 
+     y las reglas de negocio descritas en los archivos .feature.
+   - La parametrización de datos mediante la tabla 'Examples' en Gherkin 
+     eliminó por completo el uso de datos en duro ("quemados") en las clases 
+     de JavaScript, facilitando la escalabilidad del framework para incorporar 
+     nuevos casos de prueba sin modificar la lógica subyacente.
+
+4. COMPORTAMIENTO Y SINCRONIZACIÓN DE LA APLICACIÓN BAJO PRUEBA:
+   -------------------------------------------------------------
+   - La interfaz de usuario de la aplicación bajo prueba (Demoblaze) depende 
+     de llamadas asíncronas dinámicas para renderizar el catálogo por categoría. 
+     Para garantizar la estabilidad del test, se requirieron aserciones de visibilidad 
+     explícitas ('be.visible') y una gestión de esperas sobre el DOM que mitiga 
+     condiciones de carrera (Race Conditions) durante la navegación entre páginas.
+
